@@ -34,6 +34,7 @@ import {
   initialSourceToggles,
   TASK_DAY_TIMEZONE_OPTIONS,
 } from "@/services/settings"
+import { signOut } from "@/lib/auth"
 
 export default function SourcesSettings() {
   const { isAuthorized } = useGoogleAuth()
@@ -143,7 +144,7 @@ export default function SourcesSettings() {
           </p>
         </div>
 
-        {!isAuthorized && (
+        {!isAuthorized ? (
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Connect Google</CardTitle>
@@ -156,6 +157,15 @@ export default function SourcesSettings() {
               <GoogleAuthorizationButton />
             </CardContent>
           </Card>
+        ) : (
+          <div>
+            <p>You are authorized</p>
+            <Button onClick={() => {
+              signOut()
+            }}>
+              Sign out
+            </Button>
+          </div>
         )}
 
         {isAuthorized && (settingsLoading || googleLoading) && (
