@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import { BaseLayout } from "@/components/layouts/base-layout"
 import { useCalendar } from "@/hooks/useCalendar"
 import { useDashboardSettings } from "@/hooks/useDashboardSettings"
@@ -14,6 +15,7 @@ import SmartDisplayPhotos from "@/app/dashboard/components/image-slideshow"
 import { cn } from "@/lib/utils"
 
 export default function Page() {
+  const navigate = useNavigate()
   const { settings } = useDashboardSettings()
   const { isAuthorized } = useGoogleAuth()
   const calendar = useCalendar(settings?.enabled_calendar_ids)
@@ -91,7 +93,14 @@ export default function Page() {
           >
             {hasAlbum && (
               <div className="min-h-0 flex-1">
-                <SmartDisplayPhotos />
+                <button
+                  type="button"
+                  onClick={() => navigate("/photos")}
+                  aria-label="Open full-screen photos"
+                  className="block h-full w-full cursor-pointer rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <SmartDisplayPhotos />
+                </button>
               </div>
             )}
             {showBusSchedule && <BusTimesCard />}

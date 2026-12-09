@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import { useDashboardSettings } from "@/hooks/useDashboardSettings"
+import { cn } from "@/lib/utils"
 
 type SlideshowImage = {
   id: string
@@ -7,7 +8,13 @@ type SlideshowImage = {
   caption?: string
 }
 
-export default function SmartDisplayPhotos() {
+interface SmartDisplayPhotosProps {
+  className?: string
+}
+
+export default function SmartDisplayPhotos({
+  className,
+}: SmartDisplayPhotosProps) {
   const { settings, loading: settingsLoading } = useDashboardSettings()
   const albumUrl = settings?.icloud_shared_album_url ?? null
 
@@ -127,7 +134,12 @@ export default function SmartDisplayPhotos() {
   }
 
   return (
-    <div className="h-full w-full bg-black rounded-lg overflow-hidden">
+    <div
+      className={cn(
+        "h-full w-full overflow-hidden rounded-lg bg-black",
+        className
+      )}
+    >
       <img
         src={images[index]?.url}
         alt={images[index]?.caption || "Shared album photo"}

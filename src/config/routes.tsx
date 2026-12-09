@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { GuestRoute, ProtectedRoute } from '@/components/router/protected-route'
 
 const Dashboard = lazy(() => import('@/app/dashboard/page'))
+const Photos = lazy(() => import('@/app/photos/page'))
 const SignIn = lazy(() => import('@/app/auth/sign-in/page'))
 const AppearanceSettings = lazy(() => import('@/app/settings/appearance/page'))
 const SourcesSettings = lazy(() => import('@/app/settings/sources/page'))
@@ -24,6 +25,14 @@ export const routes: RouteConfig[] = [
     element: (
       <ProtectedRoute>
         <Dashboard />
+      </ProtectedRoute>
+    )
+  },
+  {
+    path: "/photos",
+    element: (
+      <ProtectedRoute>
+        <Photos />
       </ProtectedRoute>
     )
   },
