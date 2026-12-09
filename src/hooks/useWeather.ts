@@ -15,8 +15,17 @@ function normalizeUnit(value: string | undefined): TemperatureUnit {
   return value === "fahrenheit" ? "fahrenheit" : "celsius";
 }
 
-export function useWeather(temperatureUnit: string | undefined) {
+export function useWeather(
+  temperatureUnit: string | undefined,
+  savedLatitude?: number | null,
+  savedLongitude?: number | null
+) {
   const unit = normalizeUnit(temperatureUnit);
+  const hasSavedCoords =
+    typeof savedLatitude === "number" &&
+    Number.isFinite(savedLatitude) &&
+    typeof savedLongitude === "number" &&
+    Number.isFinite(savedLongitude);
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [daily, setDaily] = useState<DailyForecast[]>([]);
   const [hourly, setHourly] = useState<HourlyForecast[]>([]);
@@ -25,7 +34,11 @@ export function useWeather(temperatureUnit: string | undefined) {
   const [error, setError] = useState<Error | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
   const inFlightRef = useRef(false);
-  const coordsRef = useRef(CHICAGO);
+  const coordsRef = useRef(
+    hasSavedCoords
+      ? { latitude: savedLatitude, longitude: savedLongitude }
+      : CHICAGO
+  );
 
   const load = useCallback(
     async (isRefresh: boolean) => {
@@ -68,6 +81,18 @@ export function useWeather(temperatureUnit: string | undefined) {
     let mounted = true;
 
     setPermissionDenied(false);
+
+    if (hasSavedCoords) {
+      coordsRef.current = {
+        latitude: savedLatitude,
+        longitude: savedLongitude,
+      };
+      void load(false);
+      return () => {
+        mounted = false;
+      };
+    }
+
     coordsRef.current = CHICAGO;
 
     getBrowserPosition()
@@ -94,7 +119,7 @@ export function useWeather(temperatureUnit: string | undefined) {
     return () => {
       mounted = false;
     };
-  }, [load]);
+  }, [hasSavedCoords, savedLatitude, savedLongitude, load]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {

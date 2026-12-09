@@ -29,6 +29,75 @@ export type WeatherSnapshot = {
   hourly: HourlyForecast[];
 };
 
+export type WeatherLocation = {
+  name: string;
+  latitude: number;
+  longitude: number;
+};
+
+type OpenMeteoGeocodingResult = {
+  name?: string;
+  admin1?: string;
+  country?: string;
+  country_code?: string;
+  latitude?: number;
+  longitude?: number;
+};
+
+export async function searchWeatherCities(
+  query: string
+): Promise<WeatherLocation[]> {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return [];
+  }
+
+  const params = new URLSearchParams({
+    name: trimmed,
+    count: "5",
+    language: "en",
+    format: "json",
+  });
+
+  const response = await fetch(
+    `https://geocoding-api.open-meteo.com/v1/search?${params}`
+  );
+  if (!response.ok) {
+    throw new Error("Could not search for cities");
+  }
+
+  const data = (await response.json()) as {
+    results?: OpenMeteoGeocodingResult[];
+  };
+
+  if (!Array.isArray(data.results)) {
+    return [];
+  }
+
+  return data.results
+    .filter(
+      (item): item is Required<Pick<OpenMeteoGeocodingResult, "name" | "latitude" | "longitude">> & OpenMeteoGeocodingResult =>
+        typeof item.name === "string" &&
+        typeof item.latitude === "number" &&
+        Number.isFinite(item.latitude) &&
+        typeof item.longitude === "number" &&
+        Number.isFinite(item.longitude)
+    )
+    .map((item) => {
+      const parts = [
+        item.name,
+        item.admin1 && item.admin1 !== item.name ? item.admin1 : null,
+        item.country_code ?? item.country ?? null,
+      ].filter(Boolean);
+
+      return {
+        name: parts.join(", "),
+        latitude: item.latitude,
+        longitude: item.longitude,
+      };
+    });
+}
+
 export function hoursForDate(
   hourly: HourlyForecast[],
   date: string

@@ -105,12 +105,18 @@ function weatherIcon(code: number): React.ReactNode {
 export function WeatherCard({
   temperatureUnit,
   clockFormat = "12h",
+  weatherCity,
+  weatherLatitude,
+  weatherLongitude,
 }: {
   temperatureUnit: string | undefined;
   clockFormat?: string;
+  weatherCity?: string | null;
+  weatherLatitude?: number | null;
+  weatherLongitude?: number | null;
 }) {
   const { weather, daily, hourly, loading, refreshing, error, refresh } =
-    useWeather(temperatureUnit);
+    useWeather(temperatureUnit, weatherLatitude, weatherLongitude);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const busy = loading || refreshing;
 
@@ -150,7 +156,9 @@ export function WeatherCard({
           {weather && (
             <>
               <div className="flex flex-col items-start justify-center">
-                <span className="text-sm">Current</span>
+                <span className="text-sm">
+                  {weatherCity ? weatherCity : "Current"}
+                </span>
                 <div className="flex gap-1 flex-col">
                   <p className="text-3xl font-semibold tabular-nums">
                     {Math.round(weather.temperature)}

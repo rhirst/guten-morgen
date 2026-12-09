@@ -23,6 +23,8 @@ export default function Page() {
 
   const now = new Date()
   const hasAlbum = Boolean(settings?.icloud_shared_album_url)
+  const showBusSchedule = Boolean(settings?.show_bus_schedule)
+  const hasRightColumn = hasAlbum || showBusSchedule
 
   const dateLabel = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
@@ -51,6 +53,9 @@ export default function Page() {
               <WeatherCard
                 temperatureUnit={settings?.temperature_unit}
                 clockFormat={settings?.clock_format ?? "12h"}
+                weatherCity={settings?.weather_city}
+                weatherLatitude={settings?.weather_latitude}
+                weatherLongitude={settings?.weather_longitude}
               />
             </div>
           </header>
@@ -77,19 +82,21 @@ export default function Page() {
           </div>
         </div>
 
-        <div
-          className={cn(
-            "flex h-full min-h-0 shrink-0 flex-col gap-4",
-            hasAlbum ? "w-[30%]" : "w-full max-w-sm"
-          )}
-        >
-          {hasAlbum && (
-            <div className="min-h-0 flex-1">
-              <SmartDisplayPhotos />
-            </div>
-          )}
-          <BusTimesCard />
-        </div>
+        {hasRightColumn && (
+          <div
+            className={cn(
+              "flex h-full min-h-0 shrink-0 flex-col gap-4",
+              hasAlbum ? "w-[30%]" : "w-full max-w-sm"
+            )}
+          >
+            {hasAlbum && (
+              <div className="min-h-0 flex-1">
+                <SmartDisplayPhotos />
+              </div>
+            )}
+            {showBusSchedule && <BusTimesCard />}
+          </div>
+        )}
       </div>
     </BaseLayout>
   )

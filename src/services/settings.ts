@@ -22,6 +22,12 @@ export type DashboardSettings = {
   theme_customization: ThemeCustomization | null;
   /** null = no album; full iCloud shared album URL for the slideshow */
   icloud_shared_album_url: string | null;
+  /** null = use browser geolocation (fallback: Chicago) */
+  weather_city: string | null;
+  weather_latitude: number | null;
+  weather_longitude: number | null;
+  /** false = hide bus schedule card and skip fetching bus predictions */
+  show_bus_schedule: boolean;
 };
 
 /** Common IANA zones for the Sources timezone picker. */
@@ -211,6 +217,14 @@ function normalizeOptionalUrl(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function normalizeOptionalNumber(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  return null;
+}
+
 function normalizeSettings(data: DashboardSettings): DashboardSettings {
   return {
     ...data,
@@ -219,6 +233,10 @@ function normalizeSettings(data: DashboardSettings): DashboardSettings {
     task_day_timezone: normalizeTaskDayTimezone(data.task_day_timezone),
     theme_customization: normalizeThemeCustomization(data.theme_customization),
     icloud_shared_album_url: normalizeOptionalUrl(data.icloud_shared_album_url),
+    weather_city: normalizeOptionalUrl(data.weather_city),
+    weather_latitude: normalizeOptionalNumber(data.weather_latitude),
+    weather_longitude: normalizeOptionalNumber(data.weather_longitude),
+    show_bus_schedule: Boolean(data.show_bus_schedule),
   };
 }
 
